@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <title>Dashboard - StockFlow</title>
     <link rel="stylesheet" href="shared/style.css" />
     <link rel="stylesheet" href="pages/dashboard/dashboard.css" />
@@ -15,6 +16,9 @@
     <!-- Main Content -->
     <main>
       <h1>Dashboard</h1>
+
+      <!-- Low-stock alert (filled by shared/alerts.js) -->
+      <div id="stock-alert" class="stock-alert" hidden></div>
 
       <!-- Numbers -->
       <div class="stats-grid">

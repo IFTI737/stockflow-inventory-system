@@ -8,7 +8,9 @@ import {
   createOrderStatusCell,
 } from "../../shared/ui.js";
 import { formatDateTime, formatPrice } from "../../shared/format.js";
-import { getProducts } from "../../logic/products.logic.js";
+import { getProducts, getProductById } from "../../logic/products.logic.js";
+import { getStockWarning } from "../../logic/inventory.logic.js";
+import { updateStockAlerts } from "../../shared/alerts.js";
 import {
   getFilteredOrders,
   getOrderById,
@@ -86,6 +88,7 @@ function getShownOrders() {
 }
 
 function showOrders() {
+  updateStockAlerts();
   const orders = getShownOrders();
 
   loadingState.hidden = true;
@@ -230,7 +233,19 @@ function handleCreateSubmit(event) {
 
   createDialog.close();
   showToast(`Order ${order.id} created.`);
+  showStockWarnings(order);
   showOrders();
+}
+
+// Warn about every product of the order that is now low or out of stock.
+function showStockWarnings(order) {
+  order.items.forEach((item) => {
+    const product = getProductById(item.productId);
+    const warning = product ? getStockWarning(product) : "";
+    if (warning !== "") {
+      showToast(warning, "warning");
+    }
+  });
 }
 
 // ---------- Order details dialog ----------

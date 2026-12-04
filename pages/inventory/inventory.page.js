@@ -1,5 +1,6 @@
 import { initApp } from "../../shared/app.js";
 import { showToast, createCell, createStatusCell, downloadCsv } from "../../shared/ui.js";
+import { updateStockAlerts } from "../../shared/alerts.js";
 import { formatDateTime } from "../../shared/format.js";
 import { getProductById, getStockStatus } from "../../logic/products.logic.js";
 import {
@@ -7,6 +8,7 @@ import {
   getStockHistory,
   adjustStock,
   setThreshold,
+  getStockWarning,
 } from "../../logic/inventory.logic.js";
 import { inventoryToCsv, stockHistoryToCsv } from "../../logic/csv.logic.js";
 
@@ -64,6 +66,7 @@ thresholdCancel.addEventListener("click", () => thresholdDialog.close());
 // ---------- Current stock table ----------
 
 function showInventory() {
+  updateStockAlerts();
   const products = getInventory(statusFilter.value);
 
   loadingState.hidden = true;
@@ -178,8 +181,9 @@ function openAdjustDialog(productId) {
 function handleAdjustSubmit(event) {
   event.preventDefault();
 
+  let product;
   try {
-    adjustStock(
+    product = adjustStock(
       selectedProductId,
       adjustType.value,
       adjustQuantity.value,
@@ -193,6 +197,7 @@ function handleAdjustSubmit(event) {
 
   adjustDialog.close();
   showToast("Stock updated.");
+  showStockWarning(product);
   showInventory();
   showHistory();
 }
@@ -224,6 +229,14 @@ function handleThresholdSubmit(event) {
   thresholdDialog.close();
   showToast("Threshold updated.");
   showInventory();
+}
+
+// Warn when the new stock is low or zero.
+function showStockWarning(product) {
+  const warning = getStockWarning(product);
+  if (warning !== "") {
+    showToast(warning, "warning");
+  }
 }
 
 // ---------- Export ----------

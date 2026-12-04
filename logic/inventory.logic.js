@@ -113,3 +113,26 @@ export function setThreshold(productId, value) {
   );
   return product;
 }
+
+// ---------- Low-stock alerts ----------
+
+// The products that need attention: out of stock, and low on stock.
+export function getStockAlerts() {
+  const out = getInventory("out");
+  const low = getInventory("low");
+  return { out, low, total: out.length + low.length };
+}
+
+// A warning sentence for one product, or "" when its stock is fine.
+// Pages show it after an action that lowers the stock.
+export function getStockWarning(product) {
+  const status = getStockStatus(product);
+
+  if (status === "out") {
+    return `${product.name} is now out of stock.`;
+  }
+  if (status === "low") {
+    return `${product.name} is low on stock: ${product.stock} left (threshold ${product.lowStockThreshold}).`;
+  }
+  return "";
+}

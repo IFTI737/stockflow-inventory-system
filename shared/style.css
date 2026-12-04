@@ -129,6 +129,34 @@ main {
   background-color: var(--sidebar-hover);
 }
 
+/* Red number on the Inventory link */
+.nav-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background-color: var(--danger);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Reset button (bottom of the sidebar) */
+#sidebar .reset-button {
+  margin-top: auto;
+  padding: 8px 12px;
+  border: 1px solid var(--sidebar-hover);
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--sidebar-text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#sidebar .reset-button:hover {
+  background-color: var(--sidebar-hover);
+}
+
 /* Common Style */
 [hidden] {
   display: none !important;
@@ -380,6 +408,37 @@ dialog h2 {
   background-color: var(--danger);
 }
 
+.toast-warning {
+  background-color: #d97706;
+}
+
+/* Stock alert box (Dashboard and Inventory) */
+.stock-alert {
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--danger);
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.stock-alert p + p {
+  margin-top: 4px;
+}
+
+.alert-title {
+  font-weight: 700;
+}
+
+.alert-out {
+  color: var(--danger);
+}
+
+.alert-low {
+  color: var(--low-text);
+}
+
 /* Tablet: the sidebar moves to the top as a row of links */
 @media (max-width: 800px) {
   body {
@@ -398,6 +457,11 @@ dialog h2 {
   .sidebar-top {
     width: 100%;
     margin-bottom: 4px;
+  }
+
+  #sidebar .reset-button {
+    margin-top: 0;
+    margin-left: auto;
   }
 
   main {

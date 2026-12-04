@@ -6,6 +6,7 @@ import {
   createStatusCell,
   downloadCsv,
 } from "../../shared/ui.js";
+import { updateStockAlerts } from "../../shared/alerts.js";
 import { formatPrice } from "../../shared/format.js";
 import {
   getProducts,
@@ -100,6 +101,7 @@ function getShownProducts() {
 
 // Ask the logic for the matching products and draw the table.
 function showProducts() {
+  updateStockAlerts();
   const products = getShownProducts();
 
   loadingState.hidden = true;

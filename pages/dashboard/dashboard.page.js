@@ -1,4 +1,5 @@
 import { initApp } from "../../shared/app.js";
+import { updateStockAlerts } from "../../shared/alerts.js";
 import { createCell, createStatusCell, createOrderStatusCell } from "../../shared/ui.js";
 import { formatDateTime, formatPrice } from "../../shared/format.js";
 import { getStockStatus } from "../../logic/products.logic.js";
@@ -18,6 +19,7 @@ function showDashboard() {
   showRows("recent", stats.recentOrders.map(createRecentOrderRow));
   showRows("top", stats.topSelling.map(createTopSellingRow));
   showRows("low", stats.lowStockProducts.map(createLowStockRow));
+  updateStockAlerts();
 }
 
 // Show the rows in a table, or the empty message when there are no rows.

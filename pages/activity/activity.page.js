@@ -1,9 +1,13 @@
 import { initApp } from "../../shared/app.js";
 import { formatDateTime } from "../../shared/format.js";
+import { showToast, downloadCsv } from "../../shared/ui.js";
 import { getActivities } from "../../logic/activity.logic.js";
+import { activityToCsv } from "../../logic/csv.logic.js";
 
 initApp("activity", "../../");
 showActivities();
+
+document.getElementById("export-button").addEventListener("click", handleExport);
 
 // Read the log and draw it as table rows.
 function showActivities() {
@@ -40,4 +44,16 @@ function showActivities() {
     row.append(timeCell, descriptionCell);
     tableBody.append(row);
   });
+}
+
+// Export the whole log, newest first.
+function handleExport() {
+  const activities = getActivities();
+  if (activities.length === 0) {
+    showToast("There is no activity to export.", "error");
+    return;
+  }
+
+  downloadCsv("activity-log", activityToCsv(activities));
+  showToast(`Exported ${activities.length} log entries.`);
 }

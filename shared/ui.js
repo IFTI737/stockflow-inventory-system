@@ -66,3 +66,22 @@ export function createOrderStatusCell(status) {
   cell.append(createOrderBadge(status));
   return cell;
 }
+
+// ---------- Download ----------
+
+// Download CSV text as a file, for example "products-2026-12-04.csv".
+// The browser makes a temporary file from the text and "clicks" a download link.
+export function downloadCsv(name, text) {
+  const today = new Date().toISOString().slice(0, 10);
+
+  // "﻿" at the start makes Excel read the file as UTF-8
+  const file = new Blob(["﻿" + text], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(file);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${name}-${today}.csv`;
+  link.click();
+
+  URL.revokeObjectURL(url);
+}

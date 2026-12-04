@@ -36,6 +36,17 @@
           <option value="stock-desc">Stock: high to low</option>
         </select>
 
+        <button type="button" id="export-button" class="btn btn-secondary">
+          Export CSV
+        </button>
+
+        <button type="button" id="import-button" class="btn btn-secondary">
+          Import CSV
+        </button>
+
+        <!-- The real file chooser is hidden. The Import CSV button opens it. -->
+        <input type="file" id="import-file" accept=".csv,text/csv" hidden />
+
         <button type="button" id="add-product-button" class="btn btn-primary">
           + Add Product
         </button>
@@ -112,6 +123,17 @@
             <button type="submit" class="btn btn-primary">Save</button>
           </div>
         </form>
+      </dialog>
+
+      <!-- Import result dialog (shown when some rows were skipped) -->
+      <dialog id="import-dialog">
+        <h2>Import result</h2>
+        <p id="import-summary"></p>
+        <ul id="import-errors" class="import-errors"></ul>
+
+        <div class="dialog-buttons">
+          <button type="button" id="import-close" class="btn btn-primary">Close</button>
+        </div>
       </dialog>
     </main>
 

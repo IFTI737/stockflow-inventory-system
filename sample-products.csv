@@ -1,0 +1,6 @@
+SKU,Name,Category,Price,Stock,LowStockThreshold
+MS-011,Mouse Pad,Accessories,6.50,60,10
+PB-012,Power Bank 10000mAh,Power,28.00,18,5
+CH-013,"USB Charger, 20W",Power,12.00,40,8
+MC-014,Desk Microphone,Audio,32.00,9,5
+SD-015,microSD Card 128GB,Storage,14.50,25,10

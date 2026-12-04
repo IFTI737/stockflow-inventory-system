@@ -1,1 +1,15 @@
 /* Products page styles (the shared styles cover everything for now) */
+
+/* Import result: the list of skipped rows */
+.import-errors {
+  margin: 12px 0;
+  padding-left: 20px;
+  max-height: 240px;
+  overflow-y: auto;
+  color: var(--danger);
+  font-size: 14px;
+}
+
+.import-errors li {
+  margin-bottom: 4px;
+}

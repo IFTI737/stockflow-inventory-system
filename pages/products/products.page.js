@@ -1,5 +1,11 @@
 import { initApp } from "../../shared/app.js";
-import { showToast, confirmAction, createCell, createStatusCell } from "../../shared/ui.js";
+import {
+  showToast,
+  confirmAction,
+  createCell,
+  createStatusCell,
+  downloadCsv,
+} from "../../shared/ui.js";
 import { formatPrice } from "../../shared/format.js";
 import {
   getProducts,
@@ -11,6 +17,7 @@ import {
   updateProduct,
   deleteProduct,
 } from "../../logic/products.logic.js";
+import { productsToCsv, importProductsFromCsv } from "../../logic/csv.logic.js";
 
 initApp("products", "../../");
 
@@ -19,6 +26,9 @@ const searchInput = document.getElementById("search-input");
 const categoryFilter = document.getElementById("category-filter");
 const sortSelect = document.getElementById("sort-select");
 const addButton = document.getElementById("add-product-button");
+const exportButton = document.getElementById("export-button");
+const importButton = document.getElementById("import-button");
+const importFile = document.getElementById("import-file");
 
 const loadingState = document.getElementById("loading-state");
 const emptyState = document.getElementById("empty-state");
@@ -32,6 +42,11 @@ const stockField = document.getElementById("stock-field");
 const formError = document.getElementById("form-error");
 const cancelButton = document.getElementById("cancel-button");
 const categoryList = document.getElementById("category-list");
+
+const importDialog = document.getElementById("import-dialog");
+const importSummary = document.getElementById("import-summary");
+const importErrors = document.getElementById("import-errors");
+const importClose = document.getElementById("import-close");
 
 // null = the form is adding a product; otherwise the ID of the product being edited
 let editingId = null;
@@ -47,6 +62,10 @@ sortSelect.addEventListener("change", showProducts);
 addButton.addEventListener("click", openAddForm);
 cancelButton.addEventListener("click", () => productDialog.close());
 productForm.addEventListener("submit", handleFormSubmit);
+exportButton.addEventListener("click", handleExport);
+importButton.addEventListener("click", () => importFile.click());
+importFile.addEventListener("change", handleImport);
+importClose.addEventListener("click", () => importDialog.close());
 
 // ---------- Showing data ----------
 
@@ -70,13 +89,18 @@ function showCategories() {
   });
 }
 
-// Read the toolbar, ask the logic for the matching products, draw the table.
-function showProducts() {
-  const products = getFilteredProducts({
+// The products that match the search, filter and sort in the toolbar.
+function getShownProducts() {
+  return getFilteredProducts({
     text: searchInput.value,
     category: categoryFilter.value,
     sortBy: sortSelect.value,
   });
+}
+
+// Ask the logic for the matching products and draw the table.
+function showProducts() {
+  const products = getShownProducts();
 
   loadingState.hidden = true;
   productsBody.innerHTML = "";
@@ -207,4 +231,58 @@ function handleDelete(product) {
 
   showCategories();
   showProducts();
+}
+
+// ---------- Export and import ----------
+
+// Export the products you see in the table (after search, filter and sort).
+function handleExport() {
+  const products = getShownProducts();
+  if (products.length === 0) {
+    showToast("There are no products to export.", "error");
+    return;
+  }
+
+  downloadCsv("products", productsToCsv(products));
+  showToast(`Exported ${products.length} products.`);
+}
+
+// The user chose a file: read it, import it, then show the result.
+async function handleImport() {
+  const file = importFile.files[0];
+  if (!file) {
+    return;
+  }
+
+  try {
+    const text = await file.text();
+    showImportResult(importProductsFromCsv(text));
+  } catch (error) {
+    showToast(error.message, "error");
+  }
+
+  importFile.value = ""; // so the same file can be chosen again
+  showCategories();
+  showProducts();
+}
+
+// All rows fine -> a toast. Some rows skipped -> a dialog that lists them.
+function showImportResult(result) {
+  if (result.errors.length === 0) {
+    if (result.added === 0) {
+      showToast("No product rows found in the file.", "error");
+    } else {
+      showToast(`${result.added} products imported.`);
+    }
+    return;
+  }
+
+  importSummary.textContent = `${result.added} products added, ${result.errors.length} rows skipped:`;
+  importErrors.innerHTML = "";
+  result.errors.forEach((message) => {
+    const item = document.createElement("li");
+    item.textContent = message;
+    importErrors.append(item);
+  });
+  importDialog.showModal();
 }

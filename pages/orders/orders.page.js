@@ -3,6 +3,7 @@ import {
   showToast,
   confirmAction,
   createCell,
+  downloadCsv,
   createOrderBadge,
   createOrderStatusCell,
 } from "../../shared/ui.js";
@@ -16,6 +17,7 @@ import {
   updateOrderStatus,
   cancelOrder,
 } from "../../logic/orders.logic.js";
+import { ordersToCsv } from "../../logic/csv.logic.js";
 
 initApp("orders", "../../");
 
@@ -23,6 +25,7 @@ initApp("orders", "../../");
 const searchInput = document.getElementById("search-input");
 const statusFilter = document.getElementById("status-filter");
 const createButton = document.getElementById("create-order-button");
+const exportButton = document.getElementById("export-button");
 const loadingState = document.getElementById("loading-state");
 const emptyState = document.getElementById("empty-state");
 const tableWrapper = document.getElementById("table-wrapper");
@@ -64,6 +67,7 @@ showOrders();
 searchInput.addEventListener("input", showOrders);
 statusFilter.addEventListener("change", showOrders);
 createButton.addEventListener("click", openCreateDialog);
+exportButton.addEventListener("click", handleExport);
 addItemButton.addEventListener("click", addItemRow);
 createForm.addEventListener("submit", handleCreateSubmit);
 createCancel.addEventListener("click", () => createDialog.close());
@@ -73,11 +77,16 @@ detailsClose.addEventListener("click", () => detailsDialog.close());
 
 // ---------- Orders table ----------
 
-function showOrders() {
-  const orders = getFilteredOrders({
+// The orders that match the search and the status filter.
+function getShownOrders() {
+  return getFilteredOrders({
     text: searchInput.value,
     status: statusFilter.value,
   });
+}
+
+function showOrders() {
+  const orders = getShownOrders();
 
   loadingState.hidden = true;
   ordersBody.innerHTML = "";
@@ -308,4 +317,18 @@ function handleCancelOrder() {
   detailsDialog.close();
   showToast("Order cancelled. Stock restored.");
   showOrders();
+}
+
+// ---------- Export ----------
+
+// Export the orders you see in the table (after search and filter).
+function handleExport() {
+  const orders = getShownOrders();
+  if (orders.length === 0) {
+    showToast("There are no orders to export.", "error");
+    return;
+  }
+
+  downloadCsv("orders", ordersToCsv(orders));
+  showToast(`Exported ${orders.length} orders.`);
 }

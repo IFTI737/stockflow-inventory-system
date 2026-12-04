@@ -107,3 +107,91 @@ AI assistant used: Claude . I decide the architecture and the rules for each ste
 **My decisions:** I checked that some responsive CSS already existed (the Dashboard cards and the form fields), and asked for the missing parts: the fixed sidebar, the toolbars and the order item rows. The theme is saved under its own key, outside `STORAGE_KEYS`, so "Reset sample data" never changes it. I asked for the theme button to be moved from the bottom to the top of the sidebar, next to the title, so it is easy to find.
 
 **How I tested:** I checked the layout in the browser's device mode and the responsive pages were fine. The AI ran 7 automated checks on the theme code: it starts light, follows the computer's setting when nothing is saved, toggles between light and dark, saves the choice, a saved choice wins over the computer's setting, and a wrong saved value is ignored.
+
+
+## Examples of AI-generated code I used
+
+These are real parts of the final code. The AI wrote them from my rules, I tested them, and I can explain each one.
+
+**1. Allowed order status moves (`logic/orders.logic.js`).** I wanted the rule "a completed order cannot go back to Pending" to be easy to see. Instead of many `if` lines, the AI keeps the allowed moves in one small table, and I only have to read the table to explain the rule.
+
+```js
+const allowedMoves = {
+  Pending: ["Processing", "Completed", "Cancelled"],
+  Processing: ["Completed", "Cancelled"],
+  Completed: [],
+  Cancelled: [],
+};
+```
+
+**2. Check every order line before changing anything (`logic/orders.logic.js`).** My rule: if one product has not enough stock, the whole order is rejected and nothing changes. The first loop only checks and collects the lines. The stock is reduced afterwards, in a second step, so a rejected order leaves no trace.
+
+```js
+  // Step 1: check every line BEFORE changing anything.
+  // If one line is wrong, we throw an error here, so nothing is changed
+  // and no order is created.
+  const orderItems = [];
+  items.forEach((item) => {
+    const quantity = Number(item.quantity);
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      throw new Error("Each quantity must be a whole number greater than 0.");
+    }
+
+    const product = getProductById(item.productId);
+    if (!product) {
+      throw new Error("One of the products no longer exists.");
+    }
+
+    const alreadyAdded = orderItems.some((line) => line.productId === product.id);
+    if (alreadyAdded) {
+      throw new Error(`${product.name} is added twice. Use one line per product.`);
+    }
+
+    if (product.stock < quantity) {
+      throw new Error(
+        `Not enough stock for ${product.name}. Available: ${product.stock}, requested: ${quantity}.`
+      );
+    }
+
+    // Keep a copy of the name and price, so the order stays correct later.
+    orderItems.push({
+      productId: product.id,
+      name: product.name,
+      price: product.price,
+      quantity: quantity,
+    });
+  });
+```
+
+**3. Cancel only once (`logic/orders.logic.js`).** Cancelling must give the stock back, and cancelling again must not give it back twice. This check runs before any stock is restored, so the second cancel is rejected.
+
+```js
+  // This check is what stops the stock from being given back twice:
+  // a Cancelled order cannot be cancelled again.
+  const error = getMoveError(order.status, "Cancelled");
+  if (error !== "") {
+    throw new Error(error);
+  }
+```
+
+**4. Stock status (`logic/products.logic.js`).** One small function decides "out", "low" or "ok". The status badges on the Products, Inventory and Dashboard pages, the Inventory filter and the CSV export all use it, so the badge rule is written in one place.
+
+```js
+export function getStockStatus(product) {
+  if (product.stock <= 0) {
+    return "out";
+  }
+  if (product.stock <= product.lowStockThreshold) {
+    return "low";
+  }
+  return "ok";
+}
+```
+
+## Summary for the assignment checklist
+
+1. **Five or more meaningful prompts:** Steps 1 to 10 above, each with the prompt I gave.
+2. **AI-generated code I used:** the section above, and the "AI output used" line in every step.
+3. **Changes I made to the AI's code:** the "My changes" and "My decisions" lines in the steps. The main ones: one HTML file per page (Step 1), simpler code in the Orders module (Step 8), and revenue counted from Completed orders only (Step 9).
+4. **How I tested:** the "How I tested" line in each step: automated checks on the logic, and checks in the browser.
+5. **An incorrect AI suggestion:** in Step 1 the AI proposed one HTML page drawn by JavaScript, and I changed it to separate pages. In Step 8 the first Orders code was too hard to explain, so I asked for plain loops and the browser `confirm()`. In Step 9 the AI counted all orders except Cancelled as revenue, and I corrected it to Completed only.

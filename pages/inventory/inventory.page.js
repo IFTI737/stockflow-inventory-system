@@ -1,5 +1,5 @@
 import { initApp } from "../../shared/app.js";
-import { showToast, createCell, createStatusCell } from "../../shared/ui.js";
+import { showToast, createCell, createStatusCell, downloadCsv } from "../../shared/ui.js";
 import { formatDateTime } from "../../shared/format.js";
 import { getProductById, getStockStatus } from "../../logic/products.logic.js";
 import {
@@ -8,11 +8,14 @@ import {
   adjustStock,
   setThreshold,
 } from "../../logic/inventory.logic.js";
+import { inventoryToCsv, stockHistoryToCsv } from "../../logic/csv.logic.js";
 
 initApp("inventory", "../../");
 
 // Stock table elements
 const statusFilter = document.getElementById("status-filter");
+const exportStockButton = document.getElementById("export-stock-button");
+const exportHistoryButton = document.getElementById("export-history-button");
 const loadingState = document.getElementById("loading-state");
 const emptyState = document.getElementById("empty-state");
 const tableWrapper = document.getElementById("table-wrapper");
@@ -51,6 +54,8 @@ showInventory();
 showHistory();
 
 statusFilter.addEventListener("change", showInventory);
+exportStockButton.addEventListener("click", handleExportStock);
+exportHistoryButton.addEventListener("click", handleExportHistory);
 adjustForm.addEventListener("submit", handleAdjustSubmit);
 adjustCancel.addEventListener("click", () => adjustDialog.close());
 thresholdForm.addEventListener("submit", handleThresholdSubmit);
@@ -219,4 +224,30 @@ function handleThresholdSubmit(event) {
   thresholdDialog.close();
   showToast("Threshold updated.");
   showInventory();
+}
+
+// ---------- Export ----------
+
+// Export the stock table as you see it (after the status filter).
+// Choose "Low stock" in the filter first to get a low-stock report.
+function handleExportStock() {
+  const products = getInventory(statusFilter.value);
+  if (products.length === 0) {
+    showToast("There are no products to export.", "error");
+    return;
+  }
+
+  downloadCsv("stock", inventoryToCsv(products));
+  showToast(`Exported ${products.length} products.`);
+}
+
+function handleExportHistory() {
+  const history = getStockHistory();
+  if (history.length === 0) {
+    showToast("There is no stock history to export.", "error");
+    return;
+  }
+
+  downloadCsv("stock-history", stockHistoryToCsv(history));
+  showToast(`Exported ${history.length} history records.`);
 }

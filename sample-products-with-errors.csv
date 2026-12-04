@@ -1,0 +1,7 @@
+SKU,Name,Category,Price,Stock,LowStockThreshold
+LM-021,Desk Lamp,Accessories,18.00,12,4
+WM-001,Duplicate Mouse,Accessories,15.00,5,2
+HB-022,USB Hub,Accessories,0,10,3
+CS-023,Phone Case,Accessories,9.00,abc,3
+,Missing SKU Item,Accessories,5.00,10,2
+RT-024,Router,Network,45.00,7,3

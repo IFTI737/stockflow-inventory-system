@@ -85,9 +85,17 @@ main {
   gap: 4px;
 }
 
+/* Top of the sidebar: the name on the left, the theme button on the right */
+.sidebar-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
 #sidebar h2 {
   color: #ffffff;
-  margin-bottom: 16px;
 }
 
 #sidebar a {
@@ -106,15 +114,14 @@ main {
   color: #ffffff;
 }
 
-/* Theme button (last item in the sidebar) */
+/* Theme button (top of the sidebar) */
 #sidebar .theme-button {
-  margin-top: auto;
-  padding: 10px 12px;
+  padding: 6px 12px;
   border: 1px solid var(--sidebar-hover);
   border-radius: 6px;
   background-color: transparent;
   color: var(--sidebar-text);
-  font-size: 14px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -388,14 +395,9 @@ dialog h2 {
     padding: 12px 16px;
   }
 
-  #sidebar h2 {
+  .sidebar-top {
     width: 100%;
     margin-bottom: 4px;
-  }
-
-  #sidebar .theme-button {
-    margin-top: 0;
-    margin-left: auto;
   }
 
   main {

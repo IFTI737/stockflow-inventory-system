@@ -22,9 +22,11 @@ export function renderSidebar(activeKey, root) {
     .join("");
 
   document.getElementById("sidebar").innerHTML = `
-    <h2>StockFlow</h2>
-    ${items}
-    <button type="button" id="theme-button" class="theme-button"></button>`;
+    <div class="sidebar-top">
+      <h2>StockFlow</h2>
+      <button type="button" id="theme-button" class="theme-button"></button>
+    </div>
+    ${items}`;
 
   const themeButton = document.getElementById("theme-button");
   showThemeLabel(themeButton);
@@ -37,5 +39,7 @@ export function renderSidebar(activeKey, root) {
 
 // The button shows the theme you will get when you click it.
 function showThemeLabel(button) {
-  button.textContent = getSavedTheme() === "dark" ? "Light mode" : "Dark mode";
+  const isDark = getSavedTheme() === "dark";
+  button.textContent = isDark ? "Light" : "Dark";
+  button.title = isDark ? "Switch to light mode" : "Switch to dark mode";
 }

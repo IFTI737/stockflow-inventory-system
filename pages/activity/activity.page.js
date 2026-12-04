@@ -1,4 +1,43 @@
 import { initApp } from "../../shared/app.js";
+import { formatDateTime } from "../../shared/format.js";
+import { getActivities } from "../../logic/activity.logic.js";
 
 initApp("activity", "../../");
-document.getElementById("status").textContent = "JavaScript is working.";
+showActivities();
+
+// Read the log and draw it as table rows.
+function showActivities() {
+  const activities = getActivities();
+
+  const loadingState = document.getElementById("loading-state");
+  const emptyState = document.getElementById("empty-state");
+  const tableWrapper = document.getElementById("table-wrapper");
+  const tableBody = document.getElementById("activity-body");
+
+  loadingState.hidden = true;
+  tableBody.innerHTML = "";
+
+  // Nothing saved yet: show the empty state and stop.
+  if (activities.length === 0) {
+    emptyState.hidden = false;
+    tableWrapper.hidden = true;
+    return;
+  }
+
+  emptyState.hidden = true;
+  tableWrapper.hidden = false;
+
+  activities.forEach((activity) => {
+    const row = document.createElement("tr");
+
+    const timeCell = document.createElement("td");
+    timeCell.textContent = formatDateTime(activity.createdAt);
+
+    // textContent (not innerHTML), so names with symbols can never break the page
+    const descriptionCell = document.createElement("td");
+    descriptionCell.textContent = activity.description;
+
+    row.append(timeCell, descriptionCell);
+    tableBody.append(row);
+  });
+}

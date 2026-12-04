@@ -15,7 +15,28 @@
     <!-- Main Content -->
     <main>
       <h1>Activity Log</h1>
-      <p id="status">JavaScript is not loaded yet.</p>
+
+      <!-- Loading state -->
+      <p id="loading-state" class="state-message">Loading activity...</p>
+
+      <!-- Empty state -->
+      <p id="empty-state" class="state-message" hidden>
+        No activity yet. Actions like adding products or creating orders will
+        appear here.
+      </p>
+
+      <!-- Activity table -->
+      <div id="table-wrapper" class="table-wrapper" hidden>
+        <table>
+          <thead>
+            <tr>
+              <th class="time-column">Time</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody id="activity-body"></tbody>
+        </table>
+      </div>
     </main>
 
     <script type="module" src="activity.page.js"></script>

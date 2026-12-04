@@ -25,7 +25,9 @@ export function getActivities() {
   const activities = getData(STORAGE_KEYS.ACTIVITY_LOG);
 
   // Copy the list first, so sorting does not change the saved order.
-  return [...activities].sort(
-    (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
-  );
+  // New entries are added at the end, so reverse first. If two entries have
+  // the same time, the one added later then stays first.
+  return [...activities]
+    .reverse()
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 }

@@ -50,4 +50,27 @@ AI assistant used: Claude . I decide the architecture and the rules for each ste
 
 **My decisions:** The rows are built with `textContent`, not `innerHTML`, so a product name with symbols can never break the page. The date helper is in a shared file, because several pages need it.
 
-**How I tested:** The AI checked the page script and the helper for syntax errors, and checked that `formatDateTime("2026-12-04T13:20:00.000Z")` gives `Dec 4, 2026, 1:20 PM`.
+**How I tested:** The AI checked the page script and the helper for syntax errors, and checked that `formatDateTime("2026-12-04T13:20:00.000Z")` gives `Dec 4, 2026, 1:20 PM`. In the browser I opened the Activity Log page and checked that the entries show newest first with a readable date.
+
+## Step 6: Products module (logic and page)
+
+**Prompt:** "Build the Products module. `products.logic.js` validates the data (required fields, price above 0, whole-number stock and threshold, unique SKU) and has add, edit, delete, search by name or SKU, a category filter and sorting by price or stock. Every successful change writes to the activity log. Then build the Products page with the table, an add/edit dialog, and a confirmation before delete."
+
+**AI output used:** `products.logic.js`, the Products page, `shared/ui.js` (toast messages and the confirm dialog), and the shared button, form, badge and dialog styles with CSS color variables.
+
+**My decisions:** Editing a product does not change its stock. Stock changes only happen in Inventory, so every change is kept in the stock history. The SKU is typed by the user, saved in uppercase, and must be unique, and a product is not counted as a duplicate of itself when it is edited.
+
+**Incorrect AI code and how I handled it:** The AI's own automated check found a bug in the earlier `getActivities()`: when two log entries were saved in the same millisecond, the sort kept the older one first. The fix was to reverse the list before the stable sort, so the later entry stays first. The check passed after the fix.
+
+**How I tested:** The AI ran an automated check on the product logic: valid and invalid input, duplicate SKUs on add and edit, that nothing is saved or logged when validation fails, that edit never changes stock, delete, and the search, filter and sort results. In the browser I tested the page: adding, editing and deleting products, the validation messages, the confirmation before delete, search, category filter and sorting.
+
+
+## Step 7: Inventory module (logic and page)
+
+**Prompt:** "Build the Inventory module. `inventory.logic.js` has a status filter (in stock, low stock, out of stock), manual stock increase and decrease with a reason, low-stock thresholds, and a stock adjustment history. Stock must never become negative. Keep a low-level `changeStock()` that the order functions can reuse. Then build the Inventory page with the stock table, an adjust dialog, a threshold dialog and the history table."
+
+**AI output used:** `inventory.logic.js`, the Inventory page, and the shared table helpers `createCell()` and `createStatusCell()` in `shared/ui.js`, which the Products page now uses too.
+
+**My decisions:** Stock is changed only here, and every change writes a history record. I kept `changeStock()` separate from `adjustStock()`: `changeStock()` only changes stock and writes the history, so the order functions can reuse it and write their own activity log entry. A decrease that would go below 0 is rejected, and nothing is saved, added to the history or logged.
+
+**How I tested:** The AI ran an automated check on the inventory logic: the status filters, increase and decrease, the history record, the default reason, that stock never goes below 0 and nothing is written when a change is rejected, that going exactly to 0 is allowed, invalid quantities, thresholds, and that the status changes with the threshold. In the browser I tested the page: the status filter, increasing and decreasing stock, the history rows, the error when decreasing below 0, invalid quantities, changing a threshold, and that the Products page still works after the helper change.

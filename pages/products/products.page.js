@@ -1,5 +1,5 @@
 import { initApp } from "../../shared/app.js";
-import { showToast, confirmAction } from "../../shared/ui.js";
+import { showToast, confirmAction, createCell, createStatusCell } from "../../shared/ui.js";
 import { formatPrice } from "../../shared/format.js";
 import {
   getProducts,
@@ -35,12 +35,6 @@ const categoryList = document.getElementById("category-list");
 
 // null = the form is adding a product; otherwise the ID of the product being edited
 let editingId = null;
-
-const statusLabels = {
-  ok: "In stock",
-  low: "Low stock",
-  out: "Out of stock",
-};
 
 // ---------- Start ----------
 
@@ -113,31 +107,11 @@ function createProductRow(product) {
     createCell(product.category),
     createCell(formatPrice(product.price), "number-column"),
     createCell(String(product.stock), "number-column"),
-    createStatusCell(product),
+    createStatusCell(getStockStatus(product)),
     createActionsCell(product)
   );
 
   return row;
-}
-
-// textContent (not innerHTML), so names with symbols can never break the page
-function createCell(text, className = "") {
-  const cell = document.createElement("td");
-  cell.textContent = text;
-  cell.className = className;
-  return cell;
-}
-
-function createStatusCell(product) {
-  const status = getStockStatus(product);
-
-  const badge = document.createElement("span");
-  badge.className = `badge badge-${status}`;
-  badge.textContent = statusLabels[status];
-
-  const cell = document.createElement("td");
-  cell.append(badge);
-  return cell;
 }
 
 function createActionsCell(product) {

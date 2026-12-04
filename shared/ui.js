@@ -64,3 +64,31 @@ export function confirmAction(message, confirmLabel = "Delete") {
     dialog.showModal();
   });
 }
+
+// ---------- Table helpers ----------
+
+// A table cell with plain text.
+// textContent (not innerHTML), so names with symbols can never break the page.
+export function createCell(text, className = "") {
+  const cell = document.createElement("td");
+  cell.textContent = text;
+  cell.className = className;
+  return cell;
+}
+
+const statusLabels = {
+  ok: "In stock",
+  low: "Low stock",
+  out: "Out of stock",
+};
+
+// A table cell with a colored badge. status is "ok", "low" or "out".
+export function createStatusCell(status) {
+  const badge = document.createElement("span");
+  badge.className = `badge badge-${status}`;
+  badge.textContent = statusLabels[status];
+
+  const cell = document.createElement("td");
+  cell.append(badge);
+  return cell;
+}

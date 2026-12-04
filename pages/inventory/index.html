@@ -15,7 +15,118 @@
     <!-- Main Content -->
     <main>
       <h1>Inventory</h1>
-      <p id="status">JavaScript is not loaded yet.</p>
+
+      <!-- Filter by stock status -->
+      <div class="toolbar">
+        <select id="status-filter">
+          <option value="all">All products</option>
+          <option value="ok">In stock</option>
+          <option value="low">Low stock</option>
+          <option value="out">Out of stock</option>
+        </select>
+      </div>
+
+      <!-- Loading state -->
+      <p id="loading-state" class="state-message">Loading inventory...</p>
+
+      <!-- Empty state -->
+      <p id="empty-state" class="state-message" hidden></p>
+
+      <!-- Current stock table -->
+      <div id="table-wrapper" class="table-wrapper" hidden>
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Name</th>
+              <th class="number-column">Stock</th>
+              <th class="number-column">Low-stock threshold</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="inventory-body"></tbody>
+        </table>
+      </div>
+
+      <!-- Stock adjustment history -->
+      <h2 class="section-title">Stock Adjustment History</h2>
+
+      <p id="history-empty" class="state-message" hidden>
+        No stock adjustments yet.
+      </p>
+
+      <div id="history-wrapper" class="table-wrapper" hidden>
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Product</th>
+              <th class="number-column">Change</th>
+              <th class="number-column">Stock</th>
+              <th>Reason</th>
+            </tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+
+      <!-- Adjust stock dialog -->
+      <dialog id="adjust-dialog">
+        <h2 id="adjust-title">Adjust stock</h2>
+        <p id="adjust-current" class="dialog-info"></p>
+
+        <form id="adjust-form" novalidate>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="adjust-type">Action</label>
+              <select id="adjust-type">
+                <option value="increase">Increase stock</option>
+                <option value="decrease">Decrease stock</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="adjust-quantity">Quantity</label>
+              <input type="number" id="adjust-quantity" min="1" step="1" />
+            </div>
+
+            <div class="form-field full-width">
+              <label for="adjust-reason">Reason</label>
+              <input type="text" id="adjust-reason" placeholder="e.g. New shipment received" />
+            </div>
+          </div>
+
+          <p id="adjust-error" class="form-error" hidden></p>
+
+          <div class="dialog-buttons">
+            <button type="button" id="adjust-cancel" class="btn btn-secondary">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save</button>
+          </div>
+        </form>
+      </dialog>
+
+      <!-- Threshold dialog -->
+      <dialog id="threshold-dialog">
+        <h2 id="threshold-title">Low-stock threshold</h2>
+        <p class="dialog-info">
+          A product is "Low stock" when its stock is at or below this number.
+        </p>
+
+        <form id="threshold-form" novalidate>
+          <div class="form-field">
+            <label for="threshold-value">Threshold</label>
+            <input type="number" id="threshold-value" min="0" step="1" />
+          </div>
+
+          <p id="threshold-error" class="form-error" hidden></p>
+
+          <div class="dialog-buttons">
+            <button type="button" id="threshold-cancel" class="btn btn-secondary">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save</button>
+          </div>
+        </form>
+      </dialog>
     </main>
 
     <script type="module" src="inventory.page.js"></script>

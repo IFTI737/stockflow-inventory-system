@@ -20,10 +20,8 @@ export function getInventory(status = "all") {
 export function getStockHistory() {
   const history = getData(STORAGE_KEYS.STOCK_HISTORY);
 
-  // Reverse first, so entries with the same time keep the later one first.
-  return [...history]
-    .reverse()
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  // New records are added at the end, so reversing puts the newest first.
+  return [...history].reverse();
 }
 
 // Low-level change: add or remove stock and write a history record.

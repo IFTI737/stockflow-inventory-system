@@ -15,7 +15,125 @@
     <!-- Main Content -->
     <main>
       <h1>Orders</h1>
-      <p id="status">JavaScript is not loaded yet.</p>
+
+      <!-- Search, filter and create button -->
+      <div class="toolbar">
+        <input
+          type="search"
+          id="search-input"
+          placeholder="Search by order ID or customer"
+        />
+
+        <select id="status-filter">
+          <option value="all">All statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Processing">Processing</option>
+          <option value="Completed">Completed</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+
+        <button type="button" id="create-order-button" class="btn btn-primary">
+          + Create Order
+        </button>
+      </div>
+
+      <!-- Loading state -->
+      <p id="loading-state" class="state-message">Loading orders...</p>
+
+      <!-- Empty state -->
+      <p id="empty-state" class="state-message" hidden></p>
+
+      <!-- Orders table -->
+      <div id="table-wrapper" class="table-wrapper" hidden>
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Date</th>
+              <th class="number-column">Items</th>
+              <th class="number-column">Total</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="orders-body"></tbody>
+        </table>
+      </div>
+
+      <!-- Create order dialog -->
+      <dialog id="create-dialog">
+        <h2>Create Order</h2>
+
+        <form id="create-form" novalidate>
+          <div class="form-field">
+            <label for="customer-name">Customer name</label>
+            <input type="text" id="customer-name" />
+          </div>
+
+          <h3 class="items-title">Items</h3>
+          <div id="item-rows"></div>
+
+          <button type="button" id="add-item-button" class="btn btn-secondary btn-small">
+            + Add item
+          </button>
+
+          <p class="order-total">Total: <span id="order-total-preview">$0.00</span></p>
+
+          <p id="create-error" class="form-error" hidden></p>
+
+          <div class="dialog-buttons">
+            <button type="button" id="create-cancel" class="btn btn-secondary">Cancel</button>
+            <button type="submit" class="btn btn-primary">Place Order</button>
+          </div>
+        </form>
+      </dialog>
+
+      <!-- Order details dialog -->
+      <dialog id="details-dialog">
+        <h2 id="details-title">Order</h2>
+
+        <div class="details-info">
+          <p>Customer: <strong id="details-customer"></strong></p>
+          <p>Date: <strong id="details-date"></strong></p>
+          <p>Status: <span id="details-status"></span></p>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th class="number-column">Price</th>
+                <th class="number-column">Quantity</th>
+                <th class="number-column">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody id="details-items"></tbody>
+          </table>
+        </div>
+
+        <p class="order-total">Total: <span id="details-total"></span></p>
+
+        <!-- Change status (only when the order can still move forward) -->
+        <div id="status-section" class="status-row">
+          <label for="status-select">Change status</label>
+          <select id="status-select"></select>
+          <button type="button" id="update-status-button" class="btn btn-primary btn-small">
+            Update status
+          </button>
+        </div>
+
+        <!-- Shown when the order is final -->
+        <p id="final-message" class="dialog-info" hidden></p>
+
+        <p id="details-error" class="form-error" hidden></p>
+
+        <div class="dialog-buttons">
+          <button type="button" id="cancel-order-button" class="btn btn-danger">Cancel order</button>
+          <button type="button" id="details-close" class="btn btn-secondary">Close</button>
+        </div>
+      </dialog>
     </main>
 
     <script type="module" src="orders.page.js"></script>

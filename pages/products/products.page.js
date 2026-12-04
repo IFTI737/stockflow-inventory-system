@@ -189,8 +189,8 @@ function handleFormSubmit(event) {
 
 // ---------- Delete ----------
 
-async function handleDelete(product) {
-  const confirmed = await confirmAction(
+function handleDelete(product) {
+  const confirmed = confirmAction(
     `Delete "${product.name}" (${product.sku})? This cannot be undone.`
   );
   if (!confirmed) {

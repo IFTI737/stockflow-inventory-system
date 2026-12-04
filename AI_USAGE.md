@@ -4,7 +4,7 @@ AI assistant used: Claude . I decide the architecture and the rules for each ste
 
 ## Step 1: Project architecture
 
-**Prompt:** "I'm building StockFlow with vanilla JS and LocalStorage. Plan a folder structure that separates business logic from page code: a `logic/` folder for the rules, one folder per page with its own HTML, JS and CSS, and a `shared/` folder for the sidebar and common styles. Use simple functions, no OOP, so I can explain every file in the interview."
+**Prompt:** "I'm building StockFlow with vanilla JS and LocalStorage. Here is the structure I want: a `logic/` folder for the rules, a `pages/` folder with one folder per page (its own `index.html`, JS and CSS), and a `shared/` folder for the sidebar and common styles. Use simple functions, no OOP, so I can explain every file in the interview."
 
 **AI output used:** sidebar renderer in `shared/layout.js`, the page shells.
 
@@ -14,7 +14,7 @@ AI assistant used: Claude . I decide the architecture and the rules for each ste
 
 ## Step 2: Storage helpers and ID generator
 
-**Prompt:** "Create `logic/storage.logic.js`, the only file that touches `localStorage`. Add `getData(key, fallback)`, `saveData(key, data)` and `generateId(prefix)`. Each prefix has its own counter saved in localStorage, so IDs like `P-1` and `ORD-1` never repeat, even after a delete. Use simple functions with plain-English comments."
+**Prompt:** "Here is the logic I want for the data layer. One file, `logic/storage.logic.js`, is the only file that touches `localStorage`. `getData(key, fallback)` reads and gives the fallback if nothing is saved or the data is broken. `saveData(key, data)` saves. `generateId(prefix)` works like AUTO_INCREMENT: each prefix (`P`, `ORD`) has its own counter saved in localStorage, so IDs like `P-1` never repeat, even after a delete. Write it as simple functions with plain-English comments."
 
 **AI output used:** `getData`, `saveData`, `generateId` and a `STORAGE_KEYS` object, so key names are never mistyped.
 
@@ -24,7 +24,7 @@ AI assistant used: Claude . I decide the architecture and the rules for each ste
 
 ## Step 3: Sample data and first-load setup
 
-**Prompt:** "Create `logic/seed.logic.js` with sample data for an electronics accessories shop: 10 products in 4 categories (2 low stock, 1 out of stock) and 5 orders with the statuses Pending, Processing, Completed and Cancelled. The stock must already match the non-cancelled orders. Add `loadSeedDataIfEmpty()` for the first visit and `resetSampleData()` for a reset button, and set the ID counters after loading so new IDs continue after the sample ones."
+**Prompt:** "Create the sample data for the first start. The shop sells electronics accessories: 10 products in 4 categories (2 low stock, 1 out of stock) and 5 orders with the statuses Pending, Processing, Completed and Cancelled. The stock must already match the non-cancelled orders. Load it only on the first visit, add a reset function, and set the ID counters after loading, so a new product gets `P-11` and not `P-1`."
 
 **AI output used:** `seed.logic.js` (products, orders, stock history, activity log, counters) and `shared/app.js`, so the sample data loads from one place for every page.
 
@@ -34,17 +34,17 @@ AI assistant used: Claude . I decide the architecture and the rules for each ste
 
 ## Step 4: Activity log logic
 
-**Prompt:** "Create `logic/activity.logic.js` with `logActivity(description)` and `getActivities()`. Each entry has an automatic ID, a description and an ISO timestamp. The logic files that change data will call `logActivity()` after the action succeeds, so the Activity Log page only reads the entries, newest first."
+**Prompt:** "The logic I want for the Activity Log: every logic function that changes data writes one entry after the action succeeds, and the description is built inside that function from the real values. An entry has an automatic ID, a description and a timestamp. Provide `logActivity(description)` and `getActivities()` (newest first). Keep it simple."
 
-**AI output used:** `logActivity` (adds the entry with an ID from `generateId("LOG")` and the current time) and `getActivities` (returns a sorted copy, newest first).
+**AI output used:** `logActivity` (adds the entry with an ID from `generateId("LOG")` and the current time) and `getActivities` (returns a copy of the list, newest first).
 
 **My decisions:** The log is written inside the logic files, not the pages, and only after an action succeeds, so a rejected action never creates an entry. I also chose to log product deletions and threshold changes, not only the actions listed in the assignment.
 
-**How I tested:** In the browser console I called `logActivity("Test action")`. `getActivities()[0]` returned that entry first, with the ID `LOG-9` and the current time, and `getActivities().length` was `9`. After a page reload the length was still `9`, so the entry was saved. The AI also ran a script outside the browser that checked the newest-first order and that sorting does not change the saved order.
+**How I tested:** In the browser console I called `logActivity("Test action")`. `getActivities()[0]` returned that entry first, with the ID `LOG-9` and the current time, and `getActivities().length` was `9`. After a page reload the length was still `9`, so the entry was saved. The AI also ran a script outside the browser that checked the newest-first order and that the saved list is not changed.
 
 ## Step 5: Activity Log page
 
-**Prompt:** "Build the Activity Log page: a table with the time and the description of each entry from `getActivities()`, newest first, with a loading state and an empty state. Add the shared table and message styles, and a helper that shows the date in a readable way."
+**Prompt:** "Build the Activity Log page. It shows the entries from `getActivities()` in a table with the time and the description, with a loading state and an empty state. Add the shared table and message styles, and a helper that shows the date in a readable way. One HTML file with its own JS and CSS."
 
 **AI output used:** the page in `pages/activity/`, the shared table and message styles in `shared/style.css`, and `formatDateTime()` in `shared/format.js`, which the orders and stock history pages will reuse.
 
@@ -54,23 +54,36 @@ AI assistant used: Claude . I decide the architecture and the rules for each ste
 
 ## Step 6: Products module (logic and page)
 
-**Prompt:** "Build the Products module. `products.logic.js` validates the data (required fields, price above 0, whole-number stock and threshold, unique SKU) and has add, edit, delete, search by name or SKU, a category filter and sorting by price or stock. Every successful change writes to the activity log. Then build the Products page with the table, an add/edit dialog, and a confirmation before delete."
+**Prompt:** "From here, write the logic and the page together, so I can test through the screen. The Products logic I want: validation (name, SKU and category required, price above 0, whole-number stock and threshold, unique SKU), add, edit, delete, search by name or SKU, a category filter, sorting by price or stock, and a log entry after every successful change. Editing must not change stock, because stock changes only in Inventory. The page has the table, an add/edit form, and a confirmation before delete."
 
-**AI output used:** `products.logic.js`, the Products page, `shared/ui.js` (toast messages and the confirm dialog), and the shared button, form, badge and dialog styles with CSS color variables.
+**AI output used:** `products.logic.js`, the Products page, `shared/ui.js` (toast messages and a confirmation helper), and the shared button, form, badge and dialog styles with CSS color variables.
 
 **My decisions:** Editing a product does not change its stock. Stock changes only happen in Inventory, so every change is kept in the stock history. The SKU is typed by the user, saved in uppercase, and must be unique, and a product is not counted as a duplicate of itself when it is edited.
 
-**Incorrect AI code and how I handled it:** The AI's own automated check found a bug in the earlier `getActivities()`: when two log entries were saved in the same millisecond, the sort kept the older one first. The fix was to reverse the list before the stable sort, so the later entry stays first. The check passed after the fix.
+**Incorrect AI code and how I handled it:** The AI's own automated check found a bug in the first `getActivities()`: when two log entries were saved in the same millisecond, the date sort kept the older entry first. The fix was first a reverse before the sort, and later I simplified it to a plain `reverse()`, because new entries are always added at the end. The checks pass with the simpler version.
 
 **How I tested:** The AI ran an automated check on the product logic: valid and invalid input, duplicate SKUs on add and edit, that nothing is saved or logged when validation fails, that edit never changes stock, delete, and the search, filter and sort results. In the browser I tested the page: adding, editing and deleting products, the validation messages, the confirmation before delete, search, category filter and sorting.
 
 
 ## Step 7: Inventory module (logic and page)
 
-**Prompt:** "Build the Inventory module. `inventory.logic.js` has a status filter (in stock, low stock, out of stock), manual stock increase and decrease with a reason, low-stock thresholds, and a stock adjustment history. Stock must never become negative. Keep a low-level `changeStock()` that the order functions can reuse. Then build the Inventory page with the stock table, an adjust dialog, a threshold dialog and the history table."
+**Prompt:** "The Inventory logic I want: view stock with a status filter (in stock, low stock, out of stock), manual increase and decrease with a reason, a low-stock threshold I can change, and a stock adjustment history. Stock must never become negative: if a decrease is too big, reject it and change nothing. Keep a low-level `changeStock()` that the order functions can reuse. Write the logic and the page together."
 
 **AI output used:** `inventory.logic.js`, the Inventory page, and the shared table helpers `createCell()` and `createStatusCell()` in `shared/ui.js`, which the Products page now uses too.
 
 **My decisions:** Stock is changed only here, and every change writes a history record. I kept `changeStock()` separate from `adjustStock()`: `changeStock()` only changes stock and writes the history, so the order functions can reuse it and write their own activity log entry. A decrease that would go below 0 is rejected, and nothing is saved, added to the history or logged.
 
 **How I tested:** The AI ran an automated check on the inventory logic: the status filters, increase and decrease, the history record, the default reason, that stock never goes below 0 and nothing is written when a change is rejected, that going exactly to 0 is allowed, invalid quantities, thresholds, and that the status changes with the threshold. In the browser I tested the page: the status filter, increasing and decreasing stock, the history rows, the error when decreasing below 0, invalid quantities, changing a threshold, and that the Products page still works after the helper change.
+
+## Step 8: Orders module (logic and page)
+
+**Prompt:** "The Orders logic I want: an order has a customer and one or more product lines. Creating an order must reduce the stock. If any product has not enough stock, reject the whole order and change nothing. Cancelling an order must give the stock back, and cancelling the same order again must not give it back twice. A completed order cannot be moved back to Pending. Every action writes to the activity log. Write the logic and the page together, as simple code I can explain: plain loops and small functions, no clever tricks."
+
+**AI output used:** `orders.logic.js` (create, status changes through a small table of allowed moves, cancel), the Orders page (list with search and filter, create dialog, details dialog) and the order status badges.
+
+**My decisions:** The four statuses are Pending, Processing, Completed and Cancelled, and Completed and Cancelled are final. The stock of every line is checked before anything is changed, so a rejected order leaves no trace. A cancelled order cannot be cancelled again, and that check is what stops the stock from being restored twice. Each order keeps a copy of the product name and price.
+
+**My changes to the AI's code:** The first version merged repeated product lines with an object and a `for...in` loop, added the total with `reduce`, and used a Promise-based confirm dialog with `async/await`. I said this was too hard to explain, so the AI replaced them: a product added twice is now rejected, the total uses a plain `forEach`, the confirmation uses the browser's `confirm()`, and the "newest first" lists use a simple `reverse()`. The automated checks were run again after the change.
+
+**How I tested:** The AI ran 52 automated checks on the logic: creating an order reduces the stock, a rejected order changes nothing (also when only one of several lines is short), cancelling restores the stock exactly once, cancelling again is rejected, a completed order cannot go back to Pending or be cancelled, the status moves, search and filter, the activity log and history entries, and the newest-first order.
+

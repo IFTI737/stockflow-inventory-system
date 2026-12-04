@@ -21,6 +21,8 @@
   --low-text: #92400e;
   --out-bg: #fee2e2;
   --out-text: #991b1b;
+  --processing-bg: #dbeafe;
+  --processing-text: #1e40af;
 }
 
 /* Reset Style */
@@ -245,6 +247,27 @@ tbody tr:hover {
   color: var(--out-text);
 }
 
+/* Order status badges */
+.badge-pending {
+  background-color: var(--low-bg);
+  color: var(--low-text);
+}
+
+.badge-processing {
+  background-color: var(--processing-bg);
+  color: var(--processing-text);
+}
+
+.badge-completed {
+  background-color: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+.badge-cancelled {
+  background-color: var(--out-bg);
+  color: var(--out-text);
+}
+
 /* Message Style (loading and empty states) */
 .state-message {
   padding: 40px;
@@ -278,10 +301,6 @@ dialog h2 {
   justify-content: flex-end;
   gap: 12px;
   margin-top: 8px;
-}
-
-.confirm-dialog p {
-  margin-bottom: 20px;
 }
 
 /* Toast Style */

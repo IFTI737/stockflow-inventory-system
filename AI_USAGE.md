@@ -97,3 +97,13 @@ AI assistant used: Claude . I decide the architecture and the rules for each ste
 **My decisions:** I asked the AI to count revenue and top-selling from Completed orders only, because a Pending order has not paid yet. The AI first counted all orders except Cancelled, so I corrected it. Low-stock products include products with 0 stock, because 0 is also below the threshold. Total orders counts every order, also the cancelled ones.
 
 **How I tested:** The AI ran 16 automated checks on the sample data: 10 products, 5 orders, revenue of $153.00, 3 low-stock products, 5 recent orders and the right top-selling products. Creating an order, moving it to Processing, and cancelling an order do not change the revenue, and moving an order to Completed adds its total.
+
+## Step 10: Responsive layout and dark mode
+
+**Prompt:** "The layout must work on desktop, tablet and phone. On small screens the sidebar should move to the top, the toolbars should use the full width, and the dialogs should still fit. Then add dark mode. All the colors are already CSS variables, so dark mode should only change those values. Add a button to switch, save the choice in localStorage, and keep storage.logic.js as the only file that touches localStorage. Plain CSS and small functions only, so I can explain it."
+
+**AI output used:** Tablet and phone rules in `shared/style.css` and `orders.css` (CSS only, no new JavaScript), a dark set of the color variables under `:root[data-theme="dark"]`, and `shared/theme.js` with three small functions: `getSavedTheme`, `applyTheme` and `toggleTheme`. The theme button is built in `layout.js`.
+
+**My decisions:** I checked that some responsive CSS already existed (the Dashboard cards and the form fields), and asked for the missing parts: the fixed sidebar, the toolbars and the order item rows. The theme is saved under its own key, outside `STORAGE_KEYS`, so "Reset sample data" never changes it. I asked for the theme button to be moved from the bottom to the top of the sidebar, next to the title, so it is easy to find.
+
+**How I tested:** I checked the layout in the browser's device mode and the responsive pages were fine. The AI ran 7 automated checks on the theme code: it starts light, follows the computer's setting when nothing is saved, toggles between light and dark, saves the choice, a saved choice wins over the computer's setting, and a wrong saved value is ignored.

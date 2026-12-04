@@ -31,3 +31,13 @@ AI assistant used: Claude . I decide the architecture and the rules for each ste
 **My decisions:** I approved the shop theme and the four order statuses. I chose to load the sample data only when nothing is saved yet, so deleting every product does not bring the sample data back by itself.
 
 **How I tested:** The AI ran a script outside the browser that checked the order totals, that each order item matches a real product, that there are no duplicate SKUs or IDs, and that the next IDs are `P-11` and `ORD-1006`. In the browser I cleared localStorage, reloaded, and checked that all five keys (`products`, `orders`, `stockHistory`, `activityLog`, `idCounters`) were created. `generateId("ORD")` returned `ORD-1006`, so the counters continue after the sample data. After `resetSampleData()`, `idCounters` was back to `{"P":10,"ORD":1005,"SH":2,"LOG":8}`.
+
+## Step 4: Activity log logic
+
+**Prompt:** "Create `logic/activity.logic.js` with `logActivity(description)` and `getActivities()`. Each entry has an automatic ID, a description and an ISO timestamp. The logic files that change data will call `logActivity()` after the action succeeds, so the Activity Log page only reads the entries, newest first."
+
+**AI output used:** `logActivity` (adds the entry with an ID from `generateId("LOG")` and the current time) and `getActivities` (returns a sorted copy, newest first).
+
+**My decisions:** The log is written inside the logic files, not the pages, and only after an action succeeds, so a rejected action never creates an entry. I also chose to log product deletions and threshold changes, not only the actions listed in the assignment.
+
+**How I tested:** In the browser console I called `logActivity("Test action")`. `getActivities()[0]` returned that entry first, with the ID `LOG-9` and the current time, and `getActivities().length` was `9`. After a page reload the length was still `9`, so the entry was saved. The AI also ran a script outside the browser that checked the newest-first order and that sorting does not change the saved order.

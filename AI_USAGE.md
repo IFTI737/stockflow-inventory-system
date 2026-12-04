@@ -41,3 +41,13 @@ AI assistant used: Claude . I decide the architecture and the rules for each ste
 **My decisions:** The log is written inside the logic files, not the pages, and only after an action succeeds, so a rejected action never creates an entry. I also chose to log product deletions and threshold changes, not only the actions listed in the assignment.
 
 **How I tested:** In the browser console I called `logActivity("Test action")`. `getActivities()[0]` returned that entry first, with the ID `LOG-9` and the current time, and `getActivities().length` was `9`. After a page reload the length was still `9`, so the entry was saved. The AI also ran a script outside the browser that checked the newest-first order and that sorting does not change the saved order.
+
+## Step 5: Activity Log page
+
+**Prompt:** "Build the Activity Log page: a table with the time and the description of each entry from `getActivities()`, newest first, with a loading state and an empty state. Add the shared table and message styles, and a helper that shows the date in a readable way."
+
+**AI output used:** the page in `pages/activity/`, the shared table and message styles in `shared/style.css`, and `formatDateTime()` in `shared/format.js`, which the orders and stock history pages will reuse.
+
+**My decisions:** The rows are built with `textContent`, not `innerHTML`, so a product name with symbols can never break the page. The date helper is in a shared file, because several pages need it.
+
+**How I tested:** The AI checked the page script and the helper for syntax errors, and checked that `formatDateTime("2026-12-04T13:20:00.000Z")` gives `Dec 4, 2026, 1:20 PM`.

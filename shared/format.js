@@ -7,3 +7,8 @@ export function formatDateTime(isoString) {
     timeStyle: "short",
   });
 }
+
+// 15 -> "$15.00"
+export function formatPrice(price) {
+  return "$" + Number(price).toFixed(2);
+}

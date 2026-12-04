@@ -21,6 +21,7 @@ It is built with **plain HTML5, CSS3 and vanilla JavaScript (ES6+ modules)**. Th
 
 **Bonus features**
 
+- **Smart low-stock alerts.** The Dashboard and Inventory pages show an alert box that names the out-of-stock and low-stock products, the Inventory link in the sidebar has a red number, and a warning message appears right after an order or a stock decrease leaves a product low or out of stock.
 - **Dark mode.** The button at the top of the sidebar switches the theme. The choice is saved.
 - **CSV export.** Products, Orders, the Inventory stock table (use the status filter first for a low-stock report), Stock history and the Activity log. Export follows the current search and filter.
 - **CSV product import.** Import products from a CSV file. Every row is checked with the same rules as the Add Product form, bad rows are skipped, and a dialog lists them with the row number and the reason. Two sample files are included: `sample-products.csv` (all rows valid) and `sample-products-with-errors.csv` (shows the error list).
@@ -85,7 +86,7 @@ python -m http.server 5500
 
 Then open `http://localhost:5500`. (`npx serve` works too.)
 
-On the first visit the app fills LocalStorage with sample data: 10 products, 5 orders, stock history and activity log. To start again from the sample data, open the browser DevTools, go to **Application > Local Storage**, clear the site data and refresh the page.
+On the first visit the app fills LocalStorage with sample data: 10 products, 5 orders, stock history and activity log. To start again from the sample data, click **Reset sample data** at the bottom of the sidebar (it asks for confirmation first).
 
 ## Deploy (Vercel)
 
@@ -107,7 +108,9 @@ logic/                      Business rules and data. No HTML here.
 pages/                      One folder per page: index.html, a .page.js and a .css file
   products/  inventory/  orders/  activity/  dashboard/
 shared/                     Code and styles used by every page
-  app.js  layout.js  theme.js  ui.js  format.js  style.css
+  app.js  layout.js  theme.js  alerts.js  ui.js  format.js  style.css
+screenshots/                Screenshots of the application
+favicon.svg                 Site icon
 sample-products.csv         Sample file for CSV import
 sample-products-with-errors.csv
 AI_USAGE.md                 How AI was used
@@ -136,8 +139,38 @@ A value with a comma must be in quotes, for example `"USB Charger, 20W"`.
 
 AI assistance is documented step by step in [AI_USAGE.md](AI_USAGE.md): the prompts, the code used, my changes, how it was tested, and examples of incorrect AI suggestions.
 
-<!-- Add after taking the screenshots:
 ## Screenshots
 
+**Dashboard** (light and dark mode)
+
 ![Dashboard](screenshots/01-dashboard.png)
--->
+![Dashboard in dark mode](screenshots/02-dashboard-dark.png)
+
+**Products** and the Add Product form
+
+![Products](screenshots/03-products.png)
+![Add product](screenshots/04-add-product.png)
+
+**Inventory** with the low-stock alert and the stock adjustment history
+
+![Inventory](screenshots/05-inventory.png)
+![Low-stock alert](screenshots/06-low-stock-alert.png)
+
+**Orders**: the list, creating an order and the order details
+
+![Orders](screenshots/07-orders.png)
+![Create order](screenshots/08-create-order.png)
+![Order details](screenshots/09-order-details.png)
+
+**Activity Log**
+
+![Activity log](screenshots/10-activity-log.png)
+
+**CSV import** with skipped rows
+
+![CSV import result](screenshots/11-csv-import-result.png)
+
+**Mobile**
+
+![Mobile dashboard](screenshots/12-mobile-dashboard.png)
+![Mobile products](screenshots/13-mobile-products.png)

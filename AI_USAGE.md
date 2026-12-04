@@ -109,6 +109,28 @@ AI assistant used: Claude . I decide the architecture and the rules for each ste
 **How I tested:** I checked the layout in the browser's device mode and the responsive pages were fine. The AI ran 7 automated checks on the theme code: it starts light, follows the computer's setting when nothing is saved, toggles between light and dark, saves the choice, a saved choice wins over the computer's setting, and a wrong saved value is ignored.
 
 
+## Step 11: CSV export and import
+
+**Prompt:** "The CSV logic I want: export the products, the orders, the stock table, the stock history and the activity log to CSV files, following the current search or filter. Import products from a CSV file, and every row must go through the same checks as the Add Product form. A bad row must be skipped and shown with its row number and the reason, and the good rows must still be added. Write the logic and the buttons together, as simple code I can explain: plain loops and small functions. Add two sample CSV files so I can test the import."
+
+**AI output used:** `logic/csv.logic.js` (`toCsvValue` for commas and quotes, `buildCsv`, a `parseCsv` loop that goes through the text one character at a time, and `importProductsFromCsv`), the `downloadCsv` helper in `shared/ui.js`, the Export and Import buttons, the import result dialog, `sample-products.csv` and `sample-products-with-errors.csv`.
+
+**My decisions:** Import calls the same `addProduct()` as the form, so there is only one set of product rules. Row numbers start from the header as row 1, like in Excel. Export follows the search and filter you see in the table, so a "Low stock" filter gives a low-stock report. I asked for export on every table and not only on Products and Orders.
+
+**An incorrect AI suggestion:** The first export wrote dates like `2026-12-04`. When I opened the Orders export in Excel, the Date column showed `########`. The AI first said this is only Excel's column width and not a bug. I said it must be fixed, so the AI changed the dates to plain text (Excel then shows them as they are) and moved the Date column to the end of the row. While checking this, the AI also found that the dates were exported in UTC and changed them to the local time.
+
+**How I tested:** I exported Products and Orders and opened both files in Excel, which is how I found the date problem. The AI ran automated checks on the CSV logic: escaping of commas and quotes, parsing, a full round trip (export, clear, import gives the same products), both sample files (5 products added; 2 added and 4 rows skipped with the right row numbers), a missing column, an empty file, and the new date format. Later the AI ran the Export and Import buttons in a headless Chrome browser: the downloads, the file contents, the import toast, and the skipped-rows dialog.
+
+## Step 12: Smart low-stock alerts and Reset button
+
+**Prompt:** "Smart low-stock alerts, the logic I want: an alert box on the Dashboard and Inventory pages that names the out-of-stock and low-stock products, a red number on the Inventory link in the sidebar, and a warning message right after an action (creating an order or decreasing stock) leaves a product low or out of stock. Reuse `getStockStatus` and do not copy its rule. Also add a Reset sample data button that asks for confirmation. Write the logic and the page together, as simple code I can explain."
+
+**AI output used:** `getStockAlerts()` and `getStockWarning()` in `logic/inventory.logic.js`, `shared/alerts.js` (`updateStockAlerts` fills the badge and the alert box), the warning toast type, the alert box and badge styles, and the reset button in the sidebar.
+
+**My decisions:** The alerts use the same `getInventory("out")` and `getInventory("low")` as the Inventory filters, so they always agree with the table. The box lists at most 5 names and then says "and N more". The sidebar number refreshes every time a page redraws its table. The Reset button asks for confirmation because it replaces all data, and the chosen theme is not reset.
+
+**How I tested:** The AI ran 94 checks in a real headless Chrome browser against the assignment: the Dashboard numbers, Products (search, filter, sort, validation, add, edit, delete with confirmation), Inventory (filters, increase, decrease, never below 0, history, thresholds), Orders (create, not enough stock, status moves, cancel, all five order rules), the Activity Log, CSV, dark mode and its saved choice, Reset, the alert box, the badge and the warning toasts, and no sideways scrolling at phone (375px) and tablet (820px) sizes. This run also found a real problem: the console showed a 404 for the missing `favicon.ico`, so the AI added `favicon.svg` to all pages.
+
 ## Examples of AI-generated code I used
 
 These are real parts of the final code. The AI wrote them from my rules, I tested them, and I can explain each one.
@@ -190,8 +212,8 @@ export function getStockStatus(product) {
 
 ## Summary for the assignment checklist
 
-1. **Five or more meaningful prompts:** Steps 1 to 10 above, each with the prompt I gave.
+1. **Five or more meaningful prompts:** Steps 1 to 12 above, each with the prompt I gave.
 2. **AI-generated code I used:** the section above, and the "AI output used" line in every step.
 3. **Changes I made to the AI's code:** the "My changes" and "My decisions" lines in the steps. The main ones: one HTML file per page (Step 1), simpler code in the Orders module (Step 8), and revenue counted from Completed orders only (Step 9).
 4. **How I tested:** the "How I tested" line in each step: automated checks on the logic, and checks in the browser.
-5. **An incorrect AI suggestion:** in Step 1 the AI proposed one HTML page drawn by JavaScript, and I changed it to separate pages. In Step 8 the first Orders code was too hard to explain, so I asked for plain loops and the browser `confirm()`. In Step 9 the AI counted all orders except Cancelled as revenue, and I corrected it to Completed only.
+5. **An incorrect AI suggestion:** in Step 1 the AI proposed one HTML page drawn by JavaScript, and I changed it to separate pages. In Step 8 the first Orders code was too hard to explain, so I asked for plain loops and the browser `confirm()`. In Step 9 the AI counted all orders except Cancelled as revenue, and I corrected it to Completed only. In Step 11 the AI said the `########` dates in Excel were not a bug, and I asked for a real fix.

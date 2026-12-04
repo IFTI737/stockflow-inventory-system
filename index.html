@@ -15,7 +15,100 @@
     <!-- Main Content -->
     <main>
       <h1>Dashboard</h1>
-      <p id="status">JavaScript is not loaded yet.</p>
+
+      <!-- Numbers -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <p class="stat-label">Total products</p>
+          <p class="stat-value" id="stat-products">...</p>
+        </div>
+
+        <div class="stat-card">
+          <p class="stat-label">Total orders</p>
+          <p class="stat-value" id="stat-orders">...</p>
+        </div>
+
+        <div class="stat-card">
+          <p class="stat-label">Total revenue (Completed orders)</p>
+          <p class="stat-value" id="stat-revenue">...</p>
+        </div>
+
+        <div class="stat-card">
+          <p class="stat-label">Low-stock products</p>
+          <p class="stat-value" id="stat-low">...</p>
+        </div>
+      </div>
+
+      <!-- Recent orders and top-selling products -->
+      <div class="dashboard-grid">
+        <section>
+          <div class="section-header">
+            <h2>Recent orders</h2>
+            <a href="pages/orders/">View all</a>
+          </div>
+
+          <p id="recent-empty" class="state-message" hidden>No orders yet.</p>
+          <div id="recent-wrapper" class="table-wrapper" hidden>
+            <table>
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Customer</th>
+                  <th>Date</th>
+                  <th class="number-column">Total</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="recent-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section>
+          <div class="section-header">
+            <h2>Top-selling products</h2>
+          </div>
+
+          <p id="top-empty" class="state-message" hidden>No completed orders yet.</p>
+          <div id="top-wrapper" class="table-wrapper" hidden>
+            <table>
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th class="number-column">Units sold</th>
+                </tr>
+              </thead>
+              <tbody id="top-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Low-stock products -->
+      <section>
+        <div class="section-header">
+          <h2>Low-stock products</h2>
+          <a href="pages/inventory/">Manage inventory</a>
+        </div>
+
+        <p id="low-empty" class="state-message" hidden>
+          All products have enough stock.
+        </p>
+        <div id="low-wrapper" class="table-wrapper" hidden>
+          <table>
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Name</th>
+                <th class="number-column">Stock</th>
+                <th class="number-column">Threshold</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="low-body"></tbody>
+          </table>
+        </div>
+      </section>
     </main>
 
     <script type="module" src="pages/dashboard/dashboard.page.js"></script>

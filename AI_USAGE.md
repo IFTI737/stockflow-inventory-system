@@ -87,3 +87,13 @@ AI assistant used: Claude . I decide the architecture and the rules for each ste
 
 **How I tested:** The AI ran 52 automated checks on the logic: creating an order reduces the stock, a rejected order changes nothing (also when only one of several lines is short), cancelling restores the stock exactly once, cancelling again is rejected, a completed order cannot go back to Pending or be cancelled, the status moves, search and filter, the activity log and history entries, and the newest-first order.
 
+
+## Step 9: Dashboard (logic and page)
+
+**Prompt:** "The Dashboard logic I want: show total products, total orders, total revenue, the low-stock products, the 5 most recent orders and the top-selling products. Money is only real when an order is Completed, so only Completed orders count as sales, in the revenue and in the top-selling list. A Pending order has not paid yet. Write the logic and the page together, as simple code I can explain: plain loops and small functions, no clever tricks."
+
+**AI output used:** `dashboard.logic.js` (`getDashboardStats` with small helper functions for revenue, low stock and top-selling), the Dashboard page in the root `index.html` with its own CSS and script, four stat cards, and three sections: recent orders, top-selling products and low-stock products, each with an empty message.
+
+**My decisions:** I asked the AI to count revenue and top-selling from Completed orders only, because a Pending order has not paid yet. The AI first counted all orders except Cancelled, so I corrected it. Low-stock products include products with 0 stock, because 0 is also below the threshold. Total orders counts every order, also the cancelled ones.
+
+**How I tested:** The AI ran 16 automated checks on the sample data: 10 products, 5 orders, revenue of $153.00, 3 low-stock products, 5 recent orders and the right top-selling products. Creating an order, moving it to Processing, and cancelling an order do not change the revenue, and moving an order to Completed adds its total.

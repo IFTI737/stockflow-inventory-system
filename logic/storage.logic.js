@@ -11,6 +11,10 @@ export const STORAGE_KEYS = {
   ID_COUNTERS: "idCounters",
 };
 
+// The chosen theme ("light" or "dark"). It is not in STORAGE_KEYS on purpose,
+// so resetting the sample data does not change the theme.
+export const THEME_KEY = "theme";
+
 // Read data by key (like "SELECT * FROM table").
 // If nothing is saved yet, or the saved text is broken, return the fallback.
 export function getData(key, fallback = []) {

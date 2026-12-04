@@ -47,3 +47,14 @@
   color: var(--text-muted);
   font-size: 14px;
 }
+
+/* Mobile: the item row wraps so the select keeps enough space */
+@media (max-width: 600px) {
+  .item-row {
+    flex-wrap: wrap;
+  }
+
+  .item-row select {
+    flex-basis: 100%;
+  }
+}

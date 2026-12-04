@@ -3,6 +3,8 @@
 //   home page (index.html)          -> ""
 //   pages/products/index.html etc.  -> "../../"
 
+import { getSavedTheme, toggleTheme } from "./theme.js";
+
 const links = [
   { key: "dashboard", label: "Dashboard", path: "index.html" },
   { key: "products", label: "Products", path: "pages/products/" },
@@ -19,5 +21,21 @@ export function renderSidebar(activeKey, root) {
     })
     .join("");
 
-  document.getElementById("sidebar").innerHTML = `<h2>StockFlow</h2>${items}`;
+  document.getElementById("sidebar").innerHTML = `
+    <h2>StockFlow</h2>
+    ${items}
+    <button type="button" id="theme-button" class="theme-button"></button>`;
+
+  const themeButton = document.getElementById("theme-button");
+  showThemeLabel(themeButton);
+
+  themeButton.addEventListener("click", () => {
+    toggleTheme();
+    showThemeLabel(themeButton);
+  });
+}
+
+// The button shows the theme you will get when you click it.
+function showThemeLabel(button) {
+  button.textContent = getSavedTheme() === "dark" ? "Light mode" : "Dark mode";
 }

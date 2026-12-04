@@ -25,6 +25,33 @@
   --processing-text: #1e40af;
 }
 
+/* Dark mode: the same variables with new values */
+:root[data-theme="dark"] {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #334155;
+  --table-head: #273449;
+  --row-hover: #273449;
+  --primary: #3b82f6;
+  --primary-hover: #2563eb;
+  --danger: #ef4444;
+  --danger-hover: #dc2626;
+  --success: #22c55e;
+  --sidebar-bg: #020617;
+  --sidebar-text: #cbd5e1;
+  --sidebar-hover: #1e293b;
+  --ok-bg: #14532d;
+  --ok-text: #bbf7d0;
+  --low-bg: #78350f;
+  --low-text: #fde68a;
+  --out-bg: #7f1d1d;
+  --out-text: #fecaca;
+  --processing-bg: #1e3a8a;
+  --processing-text: #bfdbfe;
+}
+
 /* Reset Style */
 * {
   margin: 0;
@@ -77,6 +104,22 @@ main {
 #sidebar a.active {
   background-color: var(--primary);
   color: #ffffff;
+}
+
+/* Theme button (last item in the sidebar) */
+#sidebar .theme-button {
+  margin-top: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--sidebar-hover);
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--sidebar-text);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+#sidebar .theme-button:hover {
+  background-color: var(--sidebar-hover);
 }
 
 /* Common Style */
@@ -330,9 +373,56 @@ dialog h2 {
   background-color: var(--danger);
 }
 
-/* Small screens */
+/* Tablet: the sidebar moves to the top as a row of links */
+@media (max-width: 800px) {
+  body {
+    flex-direction: column;
+  }
+
+  #sidebar {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+  }
+
+  #sidebar h2 {
+    width: 100%;
+    margin-bottom: 4px;
+  }
+
+  #sidebar .theme-button {
+    margin-top: 0;
+    margin-left: auto;
+  }
+
+  main {
+    padding: 16px;
+  }
+}
+
+/* Mobile */
 @media (max-width: 600px) {
   .form-grid {
     grid-template-columns: 1fr;
+  }
+
+  /* Search, filters and buttons take the full width, one under the other */
+  .toolbar > * {
+    width: 100%;
+  }
+
+  .toolbar input[type="search"] {
+    min-width: 0;
+  }
+
+  dialog {
+    padding: 16px;
+  }
+
+  #toast-container {
+    left: 16px;
   }
 }

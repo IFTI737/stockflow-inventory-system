@@ -21,3 +21,13 @@ AI assistant used: Claude . I decide the architecture and the rules for each ste
 **My decisions:** I chose a saved counter over `crypto.randomUUID()` because IDs like `P-1` are short and easy to read and explain. I also required `getData` to return a fallback when data is missing or broken, so the app never crashes on bad data.
 
 **How I tested:** In the browser console I called `generateId("P")` twice and got `P-1` and `P-2`, and `generateId("ORD")` started at `ORD-1`, so each prefix has its own counter. `saveData` and `getData` returned the same array, and `getData` on a missing key returned `[]`. After a page refresh, `generateId("P")` continued from the old counter (it returned `P-8`, after several runs), so the counter survives a refresh.
+
+## Step 3: Sample data and first-load setup
+
+**Prompt:** "Create `logic/seed.logic.js` with sample data for an electronics accessories shop: 10 products in 4 categories (2 low stock, 1 out of stock) and 5 orders with the statuses Pending, Processing, Completed and Cancelled. The stock must already match the non-cancelled orders. Add `loadSeedDataIfEmpty()` for the first visit and `resetSampleData()` for a reset button, and set the ID counters after loading so new IDs continue after the sample ones."
+
+**AI output used:** `seed.logic.js` (products, orders, stock history, activity log, counters) and `shared/app.js`, so the sample data loads from one place for every page.
+
+**My decisions:** I approved the shop theme and the four order statuses. I chose to load the sample data only when nothing is saved yet, so deleting every product does not bring the sample data back by itself.
+
+**How I tested:** The AI ran a script outside the browser that checked the order totals, that each order item matches a real product, that there are no duplicate SKUs or IDs, and that the next IDs are `P-11` and `ORD-1006`. In the browser I cleared localStorage, reloaded, and checked that all five keys (`products`, `orders`, `stockHistory`, `activityLog`, `idCounters`) were created. `generateId("ORD")` returned `ORD-1006`, so the counters continue after the sample data. After `resetSampleData()`, `idCounters` was back to `{"P":10,"ORD":1005,"SH":2,"LOG":8}`.

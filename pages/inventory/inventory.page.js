@@ -1,4 +1,4 @@
-import { renderSidebar } from "../../shared/layout.js";
+import { initApp } from "../../shared/app.js";
 
-renderSidebar("inventory", "../../");
+initApp("inventory", "../../");
 document.getElementById("status").textContent = "JavaScript is working.";
